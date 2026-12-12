@@ -25,7 +25,7 @@ import argparse
 import csv
 import re
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from openpyxl import load_workbook
@@ -80,6 +80,11 @@ def ler_data(valor) -> date | None:
         return valor.date()
     if isinstance(valor, date):
         return valor
+    if type(valor) in (int, float):
+        # Sistema Excel 1900. O dia fictício 29/02/1900 não é conversível.
+        if 61 <= valor < 2958466:
+            return date(1899, 12, 30) + timedelta(days=int(valor))
+        raise DataInvalida(valor)
     texto = limpar_texto(valor)
     if not texto:
         return None

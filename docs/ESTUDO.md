@@ -101,7 +101,7 @@ As limitações:
 - Os dados são sintéticos, e a concentração de pendências vem do gerador.
 - As regras de obrigatoriedade são parâmetros do modelo, não interpretação jurídica das NRs. Nove células CONDICIONAL viraram NÃO só para o caso "não aplicável" existir.
 - O modelo "farol" de referência tem status de entrega e de assinatura. A planilha só guarda data ou vazio, e o painel mostra só o que os dados sustentam.
-- Um número digitado numa célula de data, como 45000, é rejeitado pelo Python e lido como data pelo Power Query, que recebe o mesmo número nos dois casos. Os dados gerados não têm esse caso.
+- Nos campos de data, Python e Power Query aceitam seriais do Excel de 61 até menos de 2958466 (sistema 1900). O número 45000 representa 15/03/2023. A fração representa a hora e é descartada. Texto numérico e o dia fictício 60 são rejeitados. Um número válido digitado por engano é indistinguível de uma data serial legítima.
 - O PDF mostra só as primeiras linhas da matriz e da agenda, que rolam na tela. O clique nos filtros de equipe e de função não foi conferido na tela.
 
 O que eu mudaria com uma planilha real:

@@ -1,5 +1,9 @@
 # Painel de Certificações SST
 
+[Explorar o painel web com dados sintéticos](https://balchuna.github.io/sst/)
+
+Compare as pendências por função ou treinamento. Veja como os registros inválidos afetam o resultado e quais entradas são aceitas como datas. O comando `python scripts/painel_web.py` lê os agregados da simulação em `sql/gabarito` e as rejeições da base limpa e recria `docs/index.html`.
+
 Painel em Power BI para controlar os exames e treinamentos obrigatórios de uma obra fictícia. Ele responde a uma pergunta: numa obra com cerca de 150 funcionários, quem está irregular hoje, o que vence nos próximos 30, 60 e 90 dias, e qual função e qual treinamento concentram as pendências?
 
 Os dados saem de um gerador com semente fixa. Antes do painel, montei um gabarito em SQL que diz qual número cada visual tem de mostrar, e um cálculo separado em pandas confere esse gabarito. Os testes montam as consultas e as medidas no Excel e no Power BI Desktop e só passam se os dois chegarem aos números do gabarito. Também abri o painel e conferi as páginas na tela. O PDF e as imagens das quatro páginas estão em [docs/painel/](docs/painel/).
@@ -260,7 +264,7 @@ docs/painel/                o PDF exportado do Power BI e uma imagem de cada pá
 - Os dados são sintéticos. A concentração de pendências nos ajudantes de montador foi colocada no gerador; não é achado sobre uma obra real.
 - As regras de obrigatoriedade são parâmetros do modelo, não interpretação jurídica das NRs.
 - A planilha farol que serviu de modelo tem status de entrega e de assinatura. A planilha só guarda data ou vazio, e o painel mostra só as situações que os dados sustentam.
-- Um número digitado numa célula de data, como 45000, é rejeitado pela limpeza em Python e lido como data pelo Power Query. Os dados gerados não têm esse caso.
+- Nos campos de data, Python e Power Query aceitam seriais do Excel de 61 até menos de 2958466 (sistema 1900). O número 45000 representa 15/03/2023. A fração representa a hora e é descartada. Texto numérico e o dia fictício 60 são rejeitados. Um número válido digitado por engano é indistinguível de uma data serial legítima.
 - O PDF mostra só as primeiras linhas da matriz e da agenda, que rolam na tela. O clique nos filtros de equipe e de função não foi conferido na tela.
 - No GitHub, as máquinas não têm Excel nem Power BI Desktop. Lá, os testes que precisam deles são pulados, e só rodam num Windows com os programas instalados.
 

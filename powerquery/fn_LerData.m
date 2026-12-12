@@ -18,7 +18,9 @@ let
         else if valor is date then
             valor
         else if valor is number then
-            try DateTime.Date(DateTime.From(valor)) otherwise Invalida()
+            if valor >= 61 and valor < 2958466
+            then Date.AddDays(#date(1899, 12, 30), Number.RoundDown(valor))
+            else Invalida()
         else
             let
                 Texto = fn_LimparTexto(valor),

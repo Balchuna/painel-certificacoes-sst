@@ -183,7 +183,7 @@ Todas as consultas leem a pasta do parâmetro `PastaEntrada`, por uma única con
 
 O Power Query entrega as datas das planilhas geradas como o número que o Excel guarda por baixo da data (46327 é 01/11/2026), e não como data. Por isso `fn_LerData` lê número como data. Com isso, ele aceita tanto a planilha gravada pelo script quanto uma salva pelo Excel, que pode chegar como data.
 
-Há uma diferença em relação ao Python: se alguém digitar 45000 numa célula com formato Geral, a limpeza em Python rejeita a célula, e o Power Query lê 15/03/2023. O Power Query não consegue diferenciar as duas coisas, porque recebe o mesmo número. Os dados gerados não têm esse caso.
+Nos campos de data, Python e Power Query aceitam seriais do Excel de 61 até menos de 2958466 (sistema 1900). O número 45000 representa 15/03/2023. A fração representa a hora e é descartada. Texto numérico e o dia fictício 60 são rejeitados. Um número válido digitado por engano é indistinguível de uma data serial legítima.
 
 ### Matrícula inválida para a carga
 
