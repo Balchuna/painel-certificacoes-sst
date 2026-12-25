@@ -10,6 +10,10 @@ A Power BI dashboard for mandatory safety training and medical exams on a constr
 
 [**Open the interactive matrix**](https://balchuna.github.io/sst/): drag the date and watch 648 training records expire · [All four pages (PDF)](docs/painel/painel.pdf) · [SQL](sql/consultas) · [DAX](dax/medidas.dax) (Power BI in Portuguese, web page in both)
 
+[![Interactive matrix: one column per worker, one row per training, expired and missing records in red](docs/painel/matriz-web.png)](https://balchuna.github.io/sst/)
+
+The Power BI version covers the same model in four pages:
+
 ![Overview page: eight headline cards, compliance by role and items expiring each month](docs/painel/1-visao-geral.png)
 
 ## What it shows on the reference date
