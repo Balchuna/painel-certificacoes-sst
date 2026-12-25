@@ -8,7 +8,7 @@ A Power BI dashboard for mandatory safety training and medical exams on a constr
 
 **All data is synthetic**: 150 workers from a seeded generator, with the defects of a real spreadsheet planted on purpose. The training rules are model parameters, not legal advice.
 
-[**Open the web version**](https://balchuna.github.io/sst/) · [All four pages (PDF)](docs/painel/painel.pdf) · [SQL](sql/consultas) · [DAX](dax/medidas.dax) (dashboards in Portuguese)
+[**Open the interactive matrix**](https://balchuna.github.io/sst/): drag the date and watch 648 training records expire · [All four pages (PDF)](docs/painel/painel.pdf) · [SQL](sql/consultas) · [DAX](dax/medidas.dax) (Power BI in Portuguese, web page in both)
 
 ![Overview page: eight headline cards, compliance by role and items expiring each month](docs/painel/1-visao-geral.png)
 

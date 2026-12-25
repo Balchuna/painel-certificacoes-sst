@@ -1,0 +1,57 @@
+@font-face{font-family:Bricolage;src:url(https://balchuna.github.io/assets/fonts/bricolage-grotesque.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:DM;src:url(https://balchuna.github.io/assets/fonts/dm-sans.woff2);font-weight:100 1000;font-display:swap}
+*{box-sizing:border-box}
+:root{--bg:#f7f5ee;--fg:#1b1d1a;--dim:#575951;--line:#c8c8be;--accent:#fa4926;--strong:#b93112;--panel:#eceadf;--calm:#a9b3a6;--calm2:#7d8a7b;--warn:#d99a1c;--mono:ui-monospace,Consolas,monospace}
+[data-theme=dark]{--bg:#181a18;--fg:#f6f2e9;--dim:#babcb4;--line:#464944;--accent:#ff623e;--strong:#ff7856;--panel:#232623;--calm:#59635a;--calm2:#869287;--warn:#e8b040;color-scheme:dark}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0 auto;width:min(90%,1240px);background:var(--bg);color:var(--fg);font:450 16px/1.55 DM,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--accent)}
+a:hover{color:var(--strong)}
+button,select{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font-family:Bricolage,system-ui,sans-serif;font-weight:680;letter-spacing:-.035em;line-height:1.05}
+h1{font-size:clamp(34px,5vw,68px);max-width:17em;text-wrap:balance;margin:14px 0 18px}
+h1 em{font-style:normal;color:var(--strong)}
+h2{font-size:clamp(24px,2.6vw,34px);margin-bottom:10px}
+.micro{font:500 12px/1.5 var(--mono);letter-spacing:.02em;color:var(--dim)}
+.topo{display:flex;align-items:center;gap:22px;min-height:76px;border-bottom:1px solid var(--line);font-weight:600;font-size:15px;flex-wrap:wrap;padding:10px 0}
+.topo .rb{font:750 22px/1 Bricolage,sans-serif;text-decoration:none;letter-spacing:-.06em}
+.topo .rb i{display:inline-block;width:7px;height:7px;background:var(--accent);margin-left:2px}
+.topo .fim{margin-left:auto;display:flex;gap:18px;align-items:center}
+.topo button{background:none;border:0;padding:8px 4px;font-weight:600}
+.topo [aria-pressed=true]{box-shadow:0 2px var(--accent)}
+.abre{padding:clamp(30px,4vw,56px) 0 clamp(22px,3vw,38px)}
+.lead{font-size:clamp(17px,1.4vw,20px);color:var(--dim);max-width:42em}
+section{padding:clamp(28px,3.6vw,48px) 0;border-top:1px solid var(--line)}
+section>p{color:var(--dim);max-width:46em}
+.placar{display:flex;flex-wrap:wrap;gap:12px clamp(26px,5vw,70px);margin:0 0 20px}
+.placar div{min-width:92px}
+.placar b{display:block;font:680 clamp(32px,4.2vw,54px)/1 Bricolage,sans-serif;letter-spacing:-.04em}
+.placar span{font-size:14px;color:var(--dim)}
+.placar .foco b{color:var(--strong)}
+.barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+.bt{border:1px solid var(--line);background:none;border-radius:6px;padding:9px 14px;font-weight:600;font-size:15px;min-height:42px;transition:background .15s,border-color .15s}
+.bt:hover{border-color:var(--fg)}
+.bt[aria-pressed=true],.bt.forte{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.bt:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+canvas{display:block;width:100%;touch-action:pan-y}
+.quadro{position:relative}
+.dica{position:absolute;z-index:3;left:0;top:0;pointer-events:none;background:var(--fg);color:var(--bg);font-size:14px;line-height:1.4;padding:9px 12px;border-radius:5px;max-width:270px;opacity:0;transition:opacity .12s}
+.dica.on{opacity:1}
+.dica b{display:block}
+.legenda{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--dim);margin:12px 0}
+.legenda i{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px;border-radius:2px}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0;display:block}
+.tabela{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--dim)}
+details{border-top:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-weight:650}
+details>:not(summary){margin-top:12px}
+footer{border-top:1px solid var(--line);padding:24px 0 44px;color:var(--dim);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 26px}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:640px){.topo{gap:12px}.topo .fim{gap:12px}.barra .bt{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

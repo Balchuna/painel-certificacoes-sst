@@ -4,7 +4,7 @@
 
 [Explorar o painel web com dados sintéticos](https://balchuna.github.io/sst/)
 
-Compare as pendências por função ou treinamento. Veja como os registros inválidos afetam o resultado e quais entradas são aceitas como datas. O comando `python scripts/painel_web.py` lê os agregados da simulação em `sql/gabarito` e as rejeições da base limpa e recria `docs/index.html`.
+Arraste a data para ver os 648 itens obrigatórios vencerem e clique em um quadrado para renovar. O comando `python scripts/painel_web.py` lê a mesma view SQL do gabarito e recria `docs/index.html`. Se a contagem não bater com `sql/gabarito`, ele para.
 
 Painel em Power BI para controlar os exames e treinamentos obrigatórios de uma obra fictícia. Ele responde a uma pergunta: numa obra com cerca de 150 funcionários, quem está irregular hoje, o que vence nos próximos 30, 60 e 90 dias, e qual função e qual treinamento concentram as pendências?
 

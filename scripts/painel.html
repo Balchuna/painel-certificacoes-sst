@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Certificações de segurança · Rafael Balchuna</title>
+<meta name="description" content="Matriz interativa de treinamentos obrigatórios: arraste a data e veja o que vence. Dados sintéticos.">
+<style>/*CSS*/
+#curva{cursor:ew-resize}#matriz{cursor:pointer}
+.cursos{display:grid;gap:4px;margin-top:14px}
+.curso{display:grid;grid-template-columns:4.2em 1fr 9.5em;gap:14px;align-items:center;background:none;border:0;border-radius:5px;padding:7px 8px;text-align:left;margin:0 -8px}
+.curso:hover{background:var(--panel)}
+.curso[aria-pressed=true]{background:var(--panel);box-shadow:inset 3px 0 var(--accent)}
+.curso b{font-weight:650}.curso span{font-size:14px;color:var(--dim);text-align:right}
+.trilho{height:12px;display:flex;background:var(--panel);border-radius:2px;overflow:hidden}
+.trilho i{background:var(--accent)}.trilho i+i{background:none;box-shadow:inset 0 0 0 2px var(--accent)}
+.curso[aria-pressed=true] .trilho{background:var(--bg)}
+@media(max-width:640px){.curso{grid-template-columns:3.4em 1fr 7.4em;gap:9px}}
+</style></head><body>
+<!--TOPO-->
+<main>
+<div class="abre">
+<p class="micro" data-en="Synthetic data · {{REF_EN}} · {{N_PESSOAS}} active workers">Dados sintéticos · {{REF_PT}} · {{N_PESSOAS}} pessoas ativas</p>
+<h1 data-en="{{HOJE}}% compliant today. With no renewals, <em>{{FIM_EN}}%</em> in a year.">{{HOJE}}% em dia hoje. Sem nenhuma reciclagem, <em>{{FIM_PT}}%</em> em um ano.</h1>
+<p class="lead" data-en="Each square is one training that a worker must hold. Drag the date to watch them expire, and click a square to renew it.">Cada quadrado é um treinamento que uma pessoa precisa ter. Arraste a data para ver o que vence e clique em um quadrado para renovar.</p>
+</div>
+<section aria-labelledby="t1">
+<h2 id="t1" class="so-leitor" data-en="Compliance over the next year">Conformidade no próximo ano</h2>
+<div class="placar" aria-live="off">
+<div class="foco"><b id="pct"></b><span data-en="compliant">em dia</span></div>
+<div><b id="gente"></b><span data-en="people with a gap">pessoas com pendência</span></div>
+<div><b id="venc"></b><span data-en="expired">vencidos</span></div>
+<div><b id="sem"></b><span data-en="never recorded">sem registro</span></div>
+</div>
+<div class="quadro"><canvas id="curva" aria-hidden="true"></canvas></div>
+<label class="so-leitor" for="dia" data-en="Reference date">Data de referência</label>
+<input type="range" id="dia" min="0" max="365" value="0">
+<div class="barra"><button class="bt forte" id="tocar"></button><button class="bt" id="r30"></button><button class="bt" id="rp"></button><button class="bt" id="desfaz" data-en="Undo">Desfazer</button></div>
+<p class="micro" id="fala" role="status"></p>
+</section>
+<section aria-labelledby="t2">
+<h2 id="t2" data-en="Who needs what">Quem precisa do quê</h2>
+<p data-en="One column per person, one row per training. People with the most gaps on the reference date come first.">Uma coluna por pessoa, uma linha por treinamento. Quem tem mais pendências na data de referência vem primeiro.</p>
+<div class="legenda"><span><i style="background:var(--calm)"></i><span data-en="Valid">Em dia</span></span><span><i style="background:var(--warn)"></i><span data-en="Expires within 30 days">Vence em até 30 dias</span></span><span><i style="background:var(--accent)"></i><span data-en="Expired">Vencido</span></span><span><i style="box-shadow:inset 0 0 0 2px var(--accent)"></i><span data-en="Never recorded">Sem registro</span></span></div>
+<div class="quadro" id="qm"><canvas id="matriz" tabindex="0" role="application" aria-describedby="ajuda"></canvas><div class="dica"></div></div>
+<p class="micro" id="ajuda" data-en="Keyboard: arrows move, Enter renews.">Teclado: setas movem, Enter renova.</p>
+</section>
+<section aria-labelledby="t3">
+<h2 id="t3" data-en="Which training holds the gaps">Qual treinamento concentra as pendências</h2>
+<p data-en="Click one to isolate it above. The bar is the share of people who need it: filled is expired, outlined is never recorded.">Clique em um para isolar acima. A barra é a parcela de quem precisa dele: cheia é vencido, só contorno é sem registro.</p>
+<div class="cursos" id="cursos"></div>
+</section>
+<section aria-labelledby="t4">
+<h2 id="t4" data-en="How the numbers are checked">Como os números são conferidos</h2>
+<p data-en="On the reference date, this page must match the SQL answer key: {{PEND}} gaps in {{ITENS}} mandatory items. If it does not, the page does not build. The Power BI model is tested against the same key.">Na data de referência, esta página precisa bater com o gabarito em SQL: {{PEND}} pendências em {{ITENS}} itens obrigatórios. Se não bater, ela não é gerada. O modelo em Power BI é testado contra o mesmo gabarito.</p>
+<details><summary data-en="Gaps by role on the reference date">Pendências por função na data de referência</summary><div class="tabela">{{TABELA}}</div></details>
+<details><summary data-en="What happens to a broken date">O que acontece com uma data quebrada</summary>
+<p data-en="Real spreadsheets hold dates as text, numbers and typos. These are outputs of the cleaning code. Quotes mean text.">Planilhas reais trazem data como texto, número e erro de digitação. Estas são saídas do código de limpeza. Aspas indicam texto.</p>
+<div class="tabela"><table><thead><tr><th data-en="Input">Entrada</th><th data-en="Result">Resultado</th></tr></thead><tbody>{{EXEMPLOS}}</tbody></table></div>
+<p data-en="{{N_REJ}} cells were rejected in this import, and both are listed in the data-quality page of the dashboard.">{{N_REJ}} células foram rejeitadas nesta importação, e as duas aparecem na página de qualidade do painel.</p></details>
+</section>
+</main>
+<footer><span data-en="Synthetic workers, planted defects. Not a finding about a real site.">Pessoas sintéticas, defeitos plantados. Não descreve uma obra real.</span><a href="https://github.com/Balchuna/painel-certificacoes-sst/blob/main/docs/painel/painel.pdf" data-en="Power BI pages (PDF)">Páginas do Power BI (PDF)</a><span>Rafael Balchuna</span></footer>
+<script>
+const D = /*DADOS*/;
+/*JS*/
+// item = [pessoa, curso, dia do vencimento ou null, tem emissão]
+const DIAS = 365, ref = new Date(D.ref + 'T00:00:00Z'), itens = D.itens, porPessoa = D.pessoas.map(() => []);
+itens.forEach((t, i) => porPessoa[t[0]].push(i));
+const renovado = new Map();
+let dia = 0, isolado = -1, foco = null, tocando = 0;
+const data = d => new Date(+ref + d * 864e5);
+const fmt = (d, curto) => data(d).toLocaleDateString(T('pt-BR', 'en-GB'), curto ? {month: 'short', year: '2-digit', timeZone: 'UTC'} : {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
+function somaMeses(d, meses) {
+  const a = data(d), b = new Date(Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + meses, 1));
+  b.setUTCDate(Math.min(a.getUTCDate(), new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth() + 1, 0)).getUTCDate()));
+  return Math.round((b - ref) / 864e5);
+}
+// Vencer no próprio dia ainda vale, como no SQL.
+function vence(i, d, comRenovacao = true) {
+  const t = itens[i], r = comRenovacao ? renovado.get(i) : undefined;
+  if (r !== undefined && r <= d) { const m = D.cursos[t[1]][2]; return m ? somaMeses(r, m) : null; }
+  return t[3] ? t[2] : undefined;
+}
+function estado(i, d, com) {
+  const v = vence(i, d, com);
+  return v === undefined ? 'sem' : v === null || v > d + 30 ? 'ok' : v < d ? 'venc' : 'logo';
+}
+const pendente = e => e === 'sem' || e === 'venc';
+function conta(d) {
+  const r = {sem: 0, venc: 0, logo: 0, ok: 0}, g = new Set();
+  itens.forEach((t, i) => { const e = estado(i, d); r[e]++; if (pendente(e)) g.add(t[0]); });
+  r.gente = g.size; r.pct = 100 * (itens.length - r.sem - r.venc) / itens.length;
+  return r;
+}
+const serie = com => Array.from({length: DIAS + 1}, (_, d) => { let p = 0; itens.forEach((t, i) => { if (pendente(estado(i, d, com))) p++; }); return 100 * (itens.length - p) / itens.length; });
+const base = serie(false);
+let atual = base;
+
+const cv = $('#curva');
+let gx = [0, 1];
+function desenhaCurva() {
+  const H = innerWidth < 640 ? 190 : 250, [c, W] = preparar(cv, H), e = 10, dr = 10, topo = 16, pe = 26;
+  const X = d => e + d / DIAS * (W - e - dr), Y = v => topo + (100 - v) / 100 * (H - topo - pe);
+  gx = [e, W - e - dr];
+  c.font = '500 12px ' + cor('mono'); c.fillStyle = cor('dim'); c.strokeStyle = cor('line'); c.lineWidth = 1;
+  for (const v of [0, 50, 100]) { c.beginPath(); c.moveTo(e, Y(v)); c.lineTo(W - dr, Y(v)); c.stroke(); c.textAlign = 'right'; c.fillText(v + '%', W - dr, Y(v) - 5); }
+  for (const d of W < 560 ? [0, 182, 365] : [0, 91, 182, 273, 365]) { c.textAlign = d === 0 ? 'left' : d === 365 ? 'right' : 'center'; c.fillText(fmt(d, true), X(d), H - 6); }
+  const linha = (s, ate) => { c.beginPath(); for (let d = 0; d <= ate; d++) c.lineTo(X(d), Y(s[d])); };
+  linha(atual, DIAS); c.lineTo(X(DIAS), Y(0)); c.lineTo(X(0), Y(0)); c.closePath(); c.fillStyle = cor('panel'); c.fill();
+  if (renovado.size) { c.setLineDash([3, 4]); linha(base, DIAS); c.strokeStyle = cor('calm2'); c.stroke(); c.setLineDash([]); }
+  linha(atual, DIAS); c.strokeStyle = cor('calm2'); c.lineWidth = 2; c.stroke();
+  linha(atual, dia); c.strokeStyle = cor('fg'); c.lineWidth = 2.5; c.stroke();
+  c.strokeStyle = cor('accent'); c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(dia), topo - 8); c.lineTo(X(dia), H - pe); c.stroke();
+  c.beginPath(); c.arc(X(dia), Y(atual[dia]), 6.5, 0, 7); c.fillStyle = cor('accent'); c.fill(); c.strokeStyle = cor('bg'); c.lineWidth = 2; c.stroke();
+  c.fillStyle = cor('fg'); c.font = '650 14px DM,sans-serif'; const lado = X(dia) > W - 130; c.textAlign = lado ? 'right' : 'left';
+  c.fillText(fmt(dia), X(dia) + (lado ? -12 : 12), H - pe - 10);
+}
+const arrasta = ev => { const r = cv.getBoundingClientRect(); mudaDia(Math.round((ev.clientX - r.left - gx[0]) / gx[1] * DIAS)); };
+cv.onpointerdown = ev => { parar(); cv.setPointerCapture(ev.pointerId); arrasta(ev); };
+cv.onpointermove = ev => { if (ev.buttons) arrasta(ev); };
+
+const cm = $('#matriz'), qm = $('#qm');
+const piores = porPessoa.map(l => l.filter(i => pendente(estado(i, 0, false))).length);
+const cedo = porPessoa.map(l => Math.min(...l.map(i => itens[i][2] ?? 1e6)));
+const grupos = D.funcoes.map((nome, f) => ({f, nome, gente: D.pessoas.map((p, k) => k).filter(k => D.pessoas[k][1] === f).sort((a, b) => piores[b] - piores[a] || cedo[a] - cedo[b])}))
+  .sort((a, b) => b.gente.length - a.gente.length);
+grupos.forEach(g => g.cursos = [...new Set(g.gente.flatMap(p => porPessoa[p].map(i => itens[i][1])))].sort((a, b) => a - b));
+const acha = new Map(itens.map((t, i) => [t[0] + '|' + t[1], i]));
+let celulas = [], lado = 10;
+function desenhaMatriz() {
+  const largura = cm.clientWidth, rot = 46, maior = Math.max(...grupos.map(g => g.gente.length)), vao = largura < 560 ? 1 : 2;
+  lado = Math.max(4, Math.min(19, Math.floor((largura - rot) / maior) - vao)); const passo = lado + vao, alto = Math.max(passo, 13);
+  let x = 0, y = 0, linhaAlta = 0; celulas = []; const pos = [];
+  for (const g of grupos) {
+    const w = rot + Math.max(g.gente.length * passo, 170), h = 44 + g.cursos.length * alto + 22;
+    if (x && x + w > largura) { x = 0; y += linhaAlta; linhaAlta = 0; }
+    pos.push([g, x, y]); x += w + 34; linhaAlta = Math.max(linhaAlta, h);
+  }
+  const [c] = preparar(cm, y + linhaAlta);
+  for (const [g, gx, gy] of pos) {
+    const ruins = g.gente.filter(p => porPessoa[p].some(i => pendente(estado(i, dia)))).length;
+    c.textAlign = 'left'; c.fillStyle = cor('fg'); c.font = '650 15px DM,sans-serif'; c.fillText(g.nome, gx, gy + 14);
+    c.fillStyle = cor('dim'); c.font = '450 13px DM,sans-serif'; c.fillText(T(`${ruins} de ${g.gente.length} com pendência`, `${ruins} of ${g.gente.length} with a gap`), gx, gy + 32);
+    g.cursos.forEach((k, li) => {
+      const cy = gy + 44 + li * alto; c.globalAlpha = isolado >= 0 && isolado !== k ? .16 : 1;
+      c.fillStyle = cor('dim'); c.font = '500 11px ' + cor('mono'); c.fillText(D.cursos[k][0], gx, cy + lado / 2 + 4);
+      g.gente.forEach((p, co) => {
+        const i = acha.get(p + '|' + k); if (i === undefined) return;
+        const cx = gx + rot + co * passo, e = estado(i, dia); celulas.push([cx, cy, i, co, li, g.f]);
+        if (e === 'sem') { const b = lado < 8 ? 1 : 2; c.strokeStyle = cor('accent'); c.lineWidth = b; c.strokeRect(cx + b / 2, cy + b / 2, lado - b, lado - b); }
+        else { c.fillStyle = cor(e === 'venc' ? 'accent' : e === 'logo' ? 'warn' : 'calm'); c.fillRect(cx, cy, lado, lado); }
+        if (renovado.has(i) && renovado.get(i) <= dia && lado > 7) { c.fillStyle = cor('bg'); c.beginPath(); c.arc(cx + lado / 2, cy + lado / 2, Math.max(1.5, lado / 6), 0, 7); c.fill(); }
+        if (foco === i) { c.globalAlpha = 1; c.strokeStyle = cor('fg'); c.lineWidth = 2; c.strokeRect(cx - 1.5, cy - 1.5, lado + 3, lado + 3); }
+      });
+      c.globalAlpha = 1;
+    });
+  }
+}
+function texto(i) {
+  const [p, k] = itens[i], v = vence(i, dia), e = estado(i, dia);
+  const s = e === 'sem' ? T('Sem registro', 'Never recorded') : v === null ? T('Sem vencimento', 'Does not expire') : e === 'venc' ? T('Venceu em ', 'Expired on ') + fmt(v) : T('Vence em ', 'Expires on ') + fmt(v);
+  return `<b>${D.cursos[k][1]}</b>${T('Matrícula', 'Worker')} ${D.pessoas[p][0]} · ${D.pessoas[p][2]}<br>${s}`;
+}
+function mostra(i) {
+  foco = i; desenhaMatriz();
+  const q = celulas.find(q => q[2] === i);
+  i === null || !q ? dica(qm) : dica(qm, q[0] + lado / 2, q[1], texto(i));
+}
+function perto(ev) {
+  const r = cm.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; let m = null, md = (lado + 5) ** 2;
+  for (const q of celulas) { const d = (q[0] + lado / 2 - x) ** 2 + (q[1] + lado / 2 - y) ** 2; if (d < md) { md = d; m = q[2]; } }
+  return m;
+}
+cm.onpointermove = ev => { if (ev.pointerType === 'mouse') { const i = perto(ev); if (i !== foco) mostra(i); } };
+cm.onpointerleave = ev => { if (ev.pointerType === 'mouse') mostra(null); };
+cm.onclick = ev => { const i = perto(ev); if (i === null) return mostra(null); alterna(i); mostra(i); };
+cm.onblur = () => mostra(null);
+cm.onkeydown = ev => {
+  const v = {ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1]}[ev.key];
+  if ((ev.key === 'Enter' || ev.key === ' ') && foco !== null) { ev.preventDefault(); alterna(foco); mostra(foco); }
+  if (!v) return; ev.preventDefault();
+  if (foco === null) return mostra(celulas[0][2]);
+  const a = celulas.find(q => q[2] === foco); let m = null, md = 1e9;
+  for (const q of celulas) { const dx = (q[0] - a[0]) * (v[0] || 1), dy = (q[1] - a[1]) * (v[1] || 1); const frente = v[0] ? dx : dy, fora = Math.abs(v[0] ? q[1] - a[1] : q[0] - a[0]); if (frente > 0 && frente + 6 * fora < md) { md = frente + 6 * fora; m = q[2]; } }
+  if (m !== null) mostra(m);
+};
+function alterna(i) {
+  if (renovado.has(i)) renovado.delete(i); else renovado.set(i, dia);
+  mudouPlano(T(renovado.has(i) ? 'Renovado em ' : 'Renovação desfeita em ', renovado.has(i) ? 'Renewed on ' : 'Renewal undone on ') + fmt(dia) + '.');
+}
+function lote(quais, frase) { itens.forEach((_, i) => { if (quais(estado(i, dia))) renovado.set(i, dia); }); mudouPlano(frase); }
+function mudouPlano(frase) { atual = serie(true); tudo(); $('#fala').textContent = frase + ' ' + T(`Em um ano: ${num(atual[DIAS], 1)}% em dia, contra ${num(base[DIAS], 1)}% sem renovar.`, `In a year: ${num(atual[DIAS], 1)}% compliant, against ${num(base[DIAS], 1)}% with no renewals.`); }
+
+function painel() {
+  const r = conta(dia);
+  $('#pct').textContent = num(r.pct, 1) + '%'; $('#gente').textContent = r.gente; $('#venc').textContent = r.venc; $('#sem').textContent = r.sem;
+  $('#tocar').textContent = tocando ? T('Pausar', 'Pause') : T('Passar um ano', 'Play one year');
+  $('#r30').textContent = T(`Renovar ${r.logo} que vencem em 30 dias`, `Renew ${r.logo} due within 30 days`); $('#r30').disabled = !r.logo;
+  $('#rp').textContent = T(`Regularizar ${r.sem + r.venc} pendências`, `Clear ${r.sem + r.venc} gaps`); $('#rp').disabled = !(r.sem + r.venc);
+  $('#desfaz').disabled = !renovado.size; $('#dia').value = dia; $('#dia').setAttribute('aria-valuetext', fmt(dia) + ', ' + num(r.pct, 1) + '%');
+  const l = D.cursos.map((k, n) => ({n, k, t: 0, v: 0, s: 0}));
+  itens.forEach((t, i) => { const e = estado(i, dia), o = l[t[1]]; o.t++; if (e === 'venc') o.v++; if (e === 'sem') o.s++; });
+  $('#cursos').replaceChildren(...l.map(o => {
+    const b = document.createElement('button'); b.className = 'curso'; b.setAttribute('aria-pressed', isolado === o.n); b.title = o.k[1];
+    b.innerHTML = `<b>${o.k[0]}</b><div class="trilho"><i style="width:${100 * o.v / o.t}%"></i><i style="width:${100 * o.s / o.t}%"></i></div><span>${o.v + o.s} ${T('de', 'of')} ${o.t} · ${num(100 * (o.v + o.s) / o.t)}%</span>`;
+    b.onclick = () => { isolado = isolado === o.n ? -1 : o.n; painel(); desenhaMatriz(); $('#cursos').children[o.n].focus({preventScroll: true}); }; return b;
+  }));
+}
+function tudo() { painel(); desenhaCurva(); desenhaMatriz(); }
+function mudaDia(d) { dia = Math.max(0, Math.min(DIAS, d)); tudo(); }
+function parar() { cancelAnimationFrame(tocando); tocando = 0; painel(); }
+$('#dia').oninput = ev => { if (tocando) parar(); mudaDia(+ev.target.value); };
+$('#tocar').onclick = () => {
+  if (tocando) return parar();
+  const de = dia >= DIAS ? 0 : dia, t0 = performance.now(), dur = 9000 * (DIAS - de) / DIAS;
+  const passo = t => { const f = Math.min(1, (t - t0) / dur); tocando = f < 1 ? requestAnimationFrame(passo) : 0; mudaDia(Math.round(de + f * (DIAS - de))); };
+  tocando = requestAnimationFrame(passo);
+};
+$('#r30').onclick = () => lote(e => e === 'logo', T('Renovado o que vencia em 30 dias.', 'Renewed what was due within 30 days.'));
+$('#rp').onclick = () => lote(pendente, T('Pendências regularizadas.', 'Gaps cleared.'));
+$('#desfaz').onclick = () => { renovado.clear(); atual = base; $('#fala').textContent = ''; tudo(); };
+aoMudar.push(tudo); tudo();
+</script></body></html>
