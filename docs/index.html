@@ -69,6 +69,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 44px;color:var(--dim);fon
 .trilho{height:12px;display:flex;background:var(--panel);border-radius:2px;overflow:hidden}
 .trilho i{background:var(--accent)}.trilho i+i{background:none;box-shadow:inset 0 0 0 2px var(--accent)}
 .curso[aria-pressed=true] .trilho{background:var(--bg)}
+p+details{margin-top:20px}
 @media(max-width:640px){.curso{grid-template-columns:3.4em 1fr 7.4em;gap:9px}}
 </style></head><body>
 <header class="topo"><a class="rb" href="https://balchuna.github.io/" aria-label="Rafael Balchuna">RB<i></i></a><span data-en="Safety certifications">Certificações de segurança</span>
@@ -201,10 +202,11 @@ function desenhaCurva() {
   const X = d => e + d / DIAS * (W - e - dr), Y = v => topo + (100 - v) / 100 * (H - topo - pe);
   gx = [e, W - e - dr];
   c.font = '500 12px ' + cor('mono'); c.fillStyle = cor('dim'); c.strokeStyle = cor('line'); c.lineWidth = 1;
-  for (const v of [0, 50, 100]) { c.beginPath(); c.moveTo(e, Y(v)); c.lineTo(W - dr, Y(v)); c.stroke(); c.textAlign = 'right'; c.fillText(v + '%', W - dr, Y(v) - 5); }
-  for (const d of W < 560 ? [0, 182, 365] : [0, 91, 182, 273, 365]) { c.textAlign = d === 0 ? 'left' : d === 365 ? 'right' : 'center'; c.fillText(fmt(d, true), X(d), H - 6); }
+  for (const v of [0, 50, 100]) { c.beginPath(); c.moveTo(e, Y(v)); c.lineTo(W - dr, Y(v)); c.stroke(); }
+  for (const d of W < 560 ? [0, 181, 365] : [0, 92, 181, 273, 365]) { c.textAlign = d === 0 ? 'left' : d === 365 ? 'right' : 'center'; c.fillText(fmt(d, true), X(d), H - 6); }
   const linha = (s, ate) => { c.beginPath(); for (let d = 0; d <= ate; d++) c.lineTo(X(d), Y(s[d])); };
   linha(atual, DIAS); c.lineTo(X(DIAS), Y(0)); c.lineTo(X(0), Y(0)); c.closePath(); c.fillStyle = cor('panel'); c.fill();
+  c.fillStyle = cor('dim'); c.textAlign = 'right'; c.fillText('100%', W - dr, Y(100) - 5); c.fillText('50%', W - dr, Y(50) + 15);
   if (renovado.size) { c.setLineDash([3, 4]); linha(base, DIAS); c.strokeStyle = cor('calm2'); c.stroke(); c.setLineDash([]); }
   linha(atual, DIAS); c.strokeStyle = cor('calm2'); c.lineWidth = 2; c.stroke();
   linha(atual, dia); c.strokeStyle = cor('fg'); c.lineWidth = 2.5; c.stroke();
@@ -226,11 +228,13 @@ grupos.forEach(g => g.cursos = [...new Set(g.gente.flatMap(p => porPessoa[p].map
 const acha = new Map(itens.map((t, i) => [t[0] + '|' + t[1], i]));
 let celulas = [], lado = 10;
 function desenhaMatriz() {
-  const largura = cm.clientWidth, rot = 46, maior = Math.max(...grupos.map(g => g.gente.length)), vao = largura < 560 ? 1 : 2;
-  lado = Math.max(4, Math.min(19, Math.floor((largura - rot) / maior) - vao)); const passo = lado + vao, alto = Math.max(passo, 13);
+  const largura = cm.clientWidth, rot = 46, estreita = largura < 700, maior = Math.max(...grupos.map(g => g.gente.length)), vao = 2;
+  // No celular, cada função quebra em faixas para o quadrado caber no dedo.
+  const faixa = estreita ? 20 : maior;
+  lado = Math.min(19, Math.floor((largura - rot) / faixa) - vao); const passo = lado + vao, alto = Math.max(passo, 13);
   let x = 0, y = 0, linhaAlta = 0; celulas = []; const pos = [];
   for (const g of grupos) {
-    const w = rot + Math.max(g.gente.length * passo, 170), h = 44 + g.cursos.length * alto + 22;
+    const w = rot + Math.max(Math.min(g.gente.length, faixa) * passo, 170), h = 44 + Math.ceil(g.gente.length / faixa) * (g.cursos.length * alto + 10) + 12;
     if (x && x + w > largura) { x = 0; y += linhaAlta; linhaAlta = 0; }
     pos.push([g, x, y]); x += w + 34; linhaAlta = Math.max(linhaAlta, h);
   }
@@ -239,10 +243,10 @@ function desenhaMatriz() {
     const ruins = g.gente.filter(p => porPessoa[p].some(i => pendente(estado(i, dia)))).length;
     c.textAlign = 'left'; c.fillStyle = cor('fg'); c.font = '650 15px DM,sans-serif'; c.fillText(g.nome, gx, gy + 14);
     c.fillStyle = cor('dim'); c.font = '450 13px DM,sans-serif'; c.fillText(T(`${ruins} de ${g.gente.length} com pendência`, `${ruins} of ${g.gente.length} with a gap`), gx, gy + 32);
-    g.cursos.forEach((k, li) => {
-      const cy = gy + 44 + li * alto; c.globalAlpha = isolado >= 0 && isolado !== k ? .16 : 1;
+    for (let b = 0; b * faixa < g.gente.length; b++) g.cursos.forEach((k, li) => {
+      const cy = gy + 44 + b * (g.cursos.length * alto + 10) + li * alto; c.globalAlpha = isolado >= 0 && isolado !== k ? .16 : 1;
       c.fillStyle = cor('dim'); c.font = '500 11px ' + cor('mono'); c.fillText(D.cursos[k][0], gx, cy + lado / 2 + 4);
-      g.gente.forEach((p, co) => {
+      g.gente.slice(b * faixa, (b + 1) * faixa).forEach((p, co) => {
         const i = acha.get(p + '|' + k); if (i === undefined) return;
         const cx = gx + rot + co * passo, e = estado(i, dia); celulas.push([cx, cy, i, co, li, g.f]);
         if (e === 'sem') { const b = lado < 8 ? 1 : 2; c.strokeStyle = cor('accent'); c.lineWidth = b; c.strokeRect(cx + b / 2, cy + b / 2, lado - b, lado - b); }
